@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>File Server - Browse</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: system-ui, -apple-system, sans-serif;
+            background: #1a1a2e;
+            color: #e0e0e0;
+            padding: 2rem;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        header h1 {
+            font-size: 1.4rem;
+            color: #e94560;
+        }
+
+        a {
+            color: #53a8e2;
+            text-decoration: none;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+
+        .logout-btn {
+            background: #333;
+            color: #ccc;
+            padding: 0.4rem 1rem;
+            border-radius: 6px;
+            font-size: 0.85rem;
+        }
+
+        .logout-btn:hover {
+            background: #444;
+            text-decoration: none;
+        }
+
+        /* Breadcrumb */
+        .breadcrumb {
+            margin-bottom: 1rem;
+            font-size: 0.9rem;
+            color: #888;
+        }
+
+        .breadcrumb a {
+            color: #53a8e2;
+        }
+
+        .breadcrumb span {
+            color: #666;
+            margin: 0 0.3rem;
+        }
+
+        /* File list */
+        .file-list {
+            background: #16213e;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .file-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0.75rem 1.2rem;
+            border-bottom: 1px solid #1a1a2e;
+            gap: 1rem;
+        }
+
+        .file-item:last-child {
+            border-bottom: none;
+        }
+
+        .file-item:hover {
+            background: #1a2744;
+        }
+
+        .file-info {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            min-width: 0;
+            flex: 1;
+        }
+
+        .file-icon {
+            font-size: 1.2rem;
+            flex-shrink: 0;
+        }
+
+        .file-name {
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .file-size {
+            color: #888;
+            font-size: 0.8rem;
+            white-space: nowrap;
+        }
+
+        .file-actions {
+            display: flex;
+            gap: 0.5rem;
+            flex-shrink: 0;
+        }
+
+        .btn {
+            padding: 0.35rem 0.8rem;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            background: #0f3460;
+            color: #53a8e2;
+            border: 1px solid #1a4a80;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn:hover {
+            background: #1a4a80;
+            text-decoration: none;
+        }
+
+        .btn-dl {
+            background: #e94560;
+            color: #fff;
+            border-color: #e94560;
+        }
+
+        .btn-dl:hover {
+            background: #c73652;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 3rem;
+            color: #666;
+        }
+
+        /* Download all */
+        .download-all {
+            margin-bottom: 1rem;
+            text-align: right;
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <h1>📁 File Server</h1>
+        <a href="/logout" class="logout-btn">🔒 Logout</a>
+    </header>
+
+    <!-- Breadcrumb -->
+    <div class="breadcrumb">
+        {% if breadcrumb %}
+        <a href="/browse">🏠 Root</a>
+        {% for crumb in breadcrumb %}
+        <span>/</span>
+        {% if not loop.last %}
+        <a href="/browse/{{ crumb.path }}">{{ crumb.name }}</a>
+        {% else %}
+        {{ crumb.name }}
+        {% endif %}
+        {% endfor %}
+        {% else %}
+        🏠 Root (shared items)
+        {% endif %}
+    </div>
+
+    {% if current_path and items|length > 0 %}
+    <div class="download-all">
+        <a href="/download-folder/{{ current_path }}" class="btn btn-dl">⬇ Download folder as ZIP</a>
+    </div>
+    {% endif %}
+
+    <div class="file-list">
+        {% if items|length == 0 %}
+        <div class="empty">No files shared.</div>
+        {% endif %}
+        {% for item in items %}
+        <div class="file-item">
+            <div class="file-info">
+                <span class="file-icon">{{ '📂' if item.is_dir else '📄' }}</span>
+                {% if item.is_dir %}
+                <a href="/browse/{{ item.rel_path }}" class="file-name">{{ item.name }}</a>
+                {% else %}
+                <span class="file-name">{{ item.name }}</span>
+                {% endif %}
+            </div>
+            {% if not item.is_dir %}
+            <span class="file-size">{{ item.size }}</span>
+            {% endif %}
+            <div class="file-actions">
+                {% if item.is_dir %}
+                <a href="/download-folder/{{ item.rel_path }}" class="btn btn-dl">⬇ ZIP</a>
+                {% else %}
+                <a href="/download/{{ item.rel_path }}" class="btn btn-dl">⬇ Download</a>
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</body>
+
+</html>
